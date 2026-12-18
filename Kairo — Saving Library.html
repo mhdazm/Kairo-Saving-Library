@@ -1,0 +1,2797 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Kairo — Saving Library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-canvas: #0b0e14;
+      --bg-card: #131720;
+      --bg-card-hover: #181e2a;
+      --bg-well: #0d1117;
+      --bg-secondary: #181d27;
+      --border-default: #232a38;
+      --border-secondary: #262e3e;
+      --border-focus: #3b475e;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.14);
+      --accent-sky: #7dd3fc;
+      --accent-sky-soft: rgba(125, 211, 252, 0.14);
+      --accent-emerald: #22c55e;
+      --accent-emerald-soft: rgba(34, 197, 94, 0.14);
+      --accent-red: #f87171;
+      --accent-red-soft: rgba(248, 113, 113, 0.12);
+
+      --radius-card: 13px;
+      --radius-inner: 10px;
+      --radius-pill: 9999px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html, body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main Container */
+    .app-shell {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 16px 28px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        padding: 24px 24px 32px;
+      }
+    }
+
+    /* Top Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .avatar-ring {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(16, 185, 129, 0.08));
+      border: 1.5px solid rgba(34, 197, 94, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: #4ade80;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.12);
+    }
+
+    .header-title-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .kairo-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 1px;
+    }
+
+    .kairo-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .version-toggle-pill {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-secondary);
+      color: var(--text-secondary);
+      padding: 1.5px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .version-toggle-pill:hover {
+      border-color: var(--border-focus);
+      color: var(--text-primary);
+    }
+
+    .version-toggle-pill .dot-live {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+    }
+
+    .version-toggle-pill.is-v1 .dot-live {
+      background: var(--accent-emerald);
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (min-width: 640px) {
+      .page-title {
+        font-size: 23px;
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-secondary);
+      border-color: var(--border-secondary);
+      color: var(--text-primary);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.active {
+      background: var(--bg-secondary);
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+
+    .icon-btn-add {
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      border-color: var(--text-primary);
+    }
+
+    .icon-btn-add:hover {
+      background: #e2e8f0;
+      color: var(--bg-canvas);
+      border-color: #e2e8f0;
+    }
+
+    /* Expandable Search Bar */
+    .search-drawer {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.25s ease, opacity 0.2s ease, margin 0.2s ease;
+      margin-top: 0;
+    }
+
+    .search-drawer.open {
+      max-height: 60px;
+      opacity: 1;
+      margin-top: 12px;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-inner);
+      padding: 10px 36px 10px 38px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .search-input:focus {
+      border-color: var(--border-focus);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .search-clear-btn.visible {
+      display: flex;
+    }
+
+    .search-clear-btn:hover {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+
+    /* Filter Pills Row */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 14px 0 6px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-secondary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .filter-chip:hover {
+      background: #202736;
+      color: var(--text-primary);
+    }
+
+    .filter-chip:active {
+      transform: scale(0.96);
+    }
+
+    .filter-chip.active {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: var(--bg-canvas);
+      font-weight: 600;
+    }
+
+    /* Sort & View Bar */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0 12px;
+      gap: 10px;
+    }
+
+    .sort-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 8px 5px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .sort-btn:hover {
+      background: var(--bg-secondary);
+    }
+
+    .sort-btn svg {
+      color: var(--text-muted);
+    }
+
+    .view-toggle-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .result-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-right: 4px;
+    }
+
+    .view-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .view-btn:hover {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+
+    .view-btn.active {
+      background: var(--bg-secondary);
+      border-color: var(--border-secondary);
+      color: var(--text-primary);
+    }
+
+    /* Library Grid (Exact Sketch Anatomy) */
+    .library-container {
+      flex: 1;
+      padding-bottom: 18px;
+    }
+
+    .goals-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 360px) {
+      .goals-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 9px;
+      }
+    }
+
+    @media (min-width: 640px) {
+      .goals-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    .goal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-card);
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      cursor: pointer;
+      position: relative;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+      overflow: hidden;
+      text-align: left;
+    }
+
+    @media (min-width: 640px) {
+      .goal-card {
+        padding: 14px;
+        gap: 10px;
+      }
+    }
+
+    .goal-card:hover {
+      background: var(--bg-card-hover);
+      border-color: #2f384b;
+      transform: translateY(-2px);
+    }
+
+    .goal-card:active {
+      transform: scale(0.985);
+    }
+
+    .goal-card.is-complete {
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .goal-card.is-pinned::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-emerald), transparent);
+      opacity: 0.9;
+    }
+
+    /* 1. Top Row: Item Name + % */
+    .card-top-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .card-item-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+
+    @media (min-width: 640px) {
+      .card-item-name {
+        font-size: 14px;
+      }
+    }
+
+    .card-item-name.highlight-green {
+      color: var(--accent-emerald);
+    }
+
+    .card-percent {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .card-percent {
+        font-size: 12.5px;
+      }
+    }
+
+    .pct-amber { color: var(--accent-amber); }
+    .pct-sky { color: var(--accent-sky); }
+    .pct-emerald { color: var(--accent-emerald); }
+
+    /* 2. Progress Bar */
+    .card-progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--border-default);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .card-progress-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+
+    .fill-amber { background: var(--accent-amber); }
+    .fill-sky { background: linear-gradient(90deg, #93c5fd, #f8fafc); }
+    .fill-emerald { background: var(--accent-emerald); }
+
+    /* 3. Image Box */
+    .card-art-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 9px;
+      background: var(--bg-well);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-art-box img,
+    .card-art-box svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-pin-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(11, 14, 20, 0.78);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: var(--accent-emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+
+    /* 4. Subtle Bottom Metadata Line */
+    .card-meta-line {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 9px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0.85;
+    }
+
+    @media (min-width: 640px) {
+      .card-meta-line {
+        font-size: 11px;
+        opacity: 0.9;
+      }
+    }
+
+    /* Compact List View */
+    .goals-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .goal-list-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-card);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .goal-list-row:hover {
+      background: var(--bg-card-hover);
+      border-color: #2f384b;
+    }
+
+    .goal-list-row.is-complete {
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .list-thumb {
+      width: 56px;
+      height: 44px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--bg-well);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .list-thumb img,
+    .list-thumb svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .list-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .list-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .list-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .list-cat-tag {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-secondary);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .list-sub-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Empty State */
+    .empty-state-card {
+      background: var(--bg-card);
+      border: 1px dashed var(--border-secondary);
+      border-radius: var(--radius-card);
+      padding: 40px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .empty-state-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-secondary);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-state-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .empty-state-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 280px;
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      border: 1px solid var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: var(--radius-inner);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 14px;
+      border-radius: var(--radius-inner);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #202736;
+      color: var(--text-primary);
+      border-color: var(--border-focus);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-danger {
+      background: var(--accent-red-soft);
+      color: var(--accent-red);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: var(--radius-inner);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.22);
+    }
+
+    /* Bottom Pinned Bar (Spotify Mini-Player Inspired) */
+    .pinned-bar-wrap {
+      margin-top: auto;
+      padding-top: 12px;
+      position: sticky;
+      bottom: 10px;
+      z-index: 20;
+    }
+
+    .pinned-bar {
+      background: rgba(19, 23, 32, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-secondary);
+      border-radius: 14px;
+      padding: 10px 12px 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+
+    .pinned-bar:hover {
+      border-color: #364156;
+    }
+
+    .pinned-bar-main {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .pinned-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--bg-well);
+    }
+
+    .pinned-thumb img,
+    .pinned-thumb svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .pinned-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .pinned-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pinned-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pinned-name.is-complete {
+      color: var(--accent-emerald);
+    }
+
+    .pinned-badge {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--accent-emerald);
+      background: var(--accent-emerald-soft);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      padding: 1px 5px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .pinned-amount {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pinned-quick-add {
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .pinned-quick-add:hover {
+      background: #e2e8f0;
+    }
+
+    .pinned-quick-add:active {
+      transform: scale(0.92);
+    }
+
+    .pinned-total-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      gap: 8px;
+    }
+
+    .pinned-progress-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .pinned-progress-bottom-fill {
+      height: 100%;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Footer Divider & Sketch Bottom Screen Text */
+    .app-footer {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-default);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-credit {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      letter-spacing: -0.005em;
+    }
+
+    .footer-version-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.78);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-backdrop.open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-default);
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-well);
+      border: 1px solid var(--border-default);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .modal-tab-btn.active {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-secondary);
+    }
+
+    /* Detail Hero */
+    .detail-hero {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .detail-cover {
+      width: 96px;
+      height: 74px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-secondary);
+      background: var(--bg-well);
+      flex-shrink: 0;
+    }
+
+    .detail-cover img,
+    .detail-cover svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .detail-hero-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .detail-cat-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-secondary);
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .detail-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .detail-balance-card {
+      background: var(--bg-well);
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .detail-balance-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .detail-saved-value {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .detail-pct-badge {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .detail-sub-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin: 4px 0 10px;
+    }
+
+    /* Kairo Financial Controls inside Modal */
+    .fin-controls-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      background: var(--bg-well);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-inner);
+      padding: 9px 12px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input.mono {
+      font-family: var(--font-mono);
+    }
+
+    .text-input:focus, .select-input:focus {
+      border-color: var(--border-focus);
+    }
+
+    .quick-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .quick-chip {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-secondary);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 7px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quick-chip:hover {
+      background: #202736;
+      color: var(--text-primary);
+      border-color: var(--border-focus);
+    }
+
+    .quick-chip.fill-chip {
+      color: var(--accent-emerald);
+      border-color: rgba(34, 197, 94, 0.3);
+      background: var(--accent-emerald-soft);
+    }
+
+    /* Form Fields */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      letter-spacing: 0.02em;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .preset-tile {
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid var(--border-default);
+      cursor: pointer;
+      position: relative;
+      background: var(--bg-well);
+      padding: 0;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .preset-tile:hover {
+      transform: scale(1.02);
+    }
+
+    .preset-tile.selected {
+      border-color: var(--accent-emerald);
+    }
+
+    .preset-tile svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Activity Log */
+    .activity-box {
+      border-top: 1px solid var(--border-default);
+      padding-top: 12px;
+    }
+
+    .activity-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      background: var(--bg-well);
+      border: 1px solid #1b212d;
+      padding: 7px 10px;
+      border-radius: 8px;
+    }
+
+    .activity-time {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+    }
+
+    .activity-amt {
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    /* Inline Confirm Strip */
+    .inline-confirm {
+      background: var(--accent-red-soft);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: #fecaca;
+      margin-top: 10px;
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      width: calc(100% - 32px);
+      max-width: 360px;
+      align-items: center;
+    }
+
+    .toast {
+      background: #181e2a;
+      border: 1px solid #2e384b;
+      color: var(--text-primary);
+      padding: 9px 15px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+    }
+
+    .toast-dot.amber { background: var(--accent-amber); }
+    .toast-dot.red { background: var(--accent-red); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .upload-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-left">
+        <div class="avatar-ring" title="Creator: TA">TA</div>
+        <div class="header-title-wrap">
+          <div class="kairo-eyebrow">
+            <span class="kairo-label">Kairo</span>
+            <button type="button" id="versionToggleBtn" class="version-toggle-pill" title="Toggle Draft / Current Version label">
+              <span class="dot-live"></span>
+              <span id="versionToggleText">DRAFT → v1.0</span>
+            </button>
+          </div>
+          <h1 class="page-title">Saving Library</h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="toggleSearchBtn" class="icon-btn" aria-label="Search goals" title="Search">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <button type="button" id="openCreateBtn" class="icon-btn icon-btn-add" aria-label="Add new saving goal" title="Add Saving Goal">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+
+        <button type="button" id="openSettingsBtn" class="icon-btn" aria-label="Library options" title="Reset / Info">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Expandable Live Search Bar -->
+    <div id="searchDrawer" class="search-drawer">
+      <div class="search-input-wrap">
+        <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search saving goals by name or category..." aria-label="Search saving goals" />
+        <button type="button" id="searchClearBtn" class="search-clear-btn" aria-label="Clear search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Pills Row -->
+    <nav class="filter-row" id="filterRow" aria-label="Category filters">
+      <button type="button" class="filter-chip active" data-filter="All">All</button>
+      <button type="button" class="filter-chip" data-filter="Active">Active</button>
+      <button type="button" class="filter-chip" data-filter="Completed">Completed</button>
+      <button type="button" class="filter-chip" data-filter="Tech">Tech</button>
+      <button type="button" class="filter-chip" data-filter="Gear">Gear</button>
+      <button type="button" class="filter-chip" data-filter="Personal">Personal</button>
+    </nav>
+
+    <!-- Sort & View Toggle Row -->
+    <div class="controls-row">
+      <button type="button" id="sortCycleBtn" class="sort-btn" aria-label="Cycle sort order">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m7 15 5 5 5-5"></path>
+          <path d="m7 9 5-5 5 5"></path>
+        </svg>
+        <span id="sortLabel">Recents</span>
+      </button>
+
+      <div class="view-toggle-group">
+        <span id="resultCount" class="result-count">6 items</span>
+        <button type="button" id="viewGridBtn" class="view-btn active" aria-label="Grid view" title="Grid View">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+        </button>
+        <button type="button" id="viewListBtn" class="view-btn" aria-label="Compact list view" title="List View">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Saving Library Content -->
+    <main class="library-container" id="libraryContainer"></main>
+
+    <!-- Bottom Pinned Saving Bar (Spotify Mini-Player Inspired) -->
+    <div class="pinned-bar-wrap" id="pinnedBarWrap"></div>
+
+    <!-- Bottom Screen Footer (Exact Sketch Requirement) -->
+    <footer class="app-footer">
+      <p class="footer-credit">Sketched, designed, and coded by TA with the help of Google Gemini.</p>
+      <span class="footer-version-pill" id="footerVersionPill">Kairo • Saving Library • v1.0 (Draft)</span>
+    </footer>
+  </div>
+
+  <!-- Detail / Balance Modal -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title" id="detailModalTitle">Saving Goal</h2>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" id="pinGoalBtn" class="icon-btn" aria-label="Pin to mini-bar" title="Pin to Mini-Bar">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" data-close-modal="detailModal" aria-label="Close modal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab-btn active" id="tabBalanceBtn">Balance &amp; Activity</button>
+        <button type="button" class="modal-tab-btn" id="tabEditBtn">Edit Goal</button>
+      </div>
+
+      <!-- Balance Tab -->
+      <div id="detailBalancePane">
+        <div class="detail-hero">
+          <div class="detail-cover" id="detailCoverBox"></div>
+          <div class="detail-hero-info">
+            <span class="detail-cat-pill" id="detailCategoryPill">Tech</span>
+            <div class="detail-name" id="detailGoalName">Galaxy S26 FE</div>
+          </div>
+        </div>
+
+        <div class="detail-balance-card">
+          <div class="detail-balance-top">
+            <span class="detail-saved-value" id="detailSavedText">Rp 5.400.000</span>
+            <span class="detail-pct-badge" id="detailPctBadge">45%</span>
+          </div>
+          <div class="detail-sub-row">
+            <span id="detailTargetText">of Rp 11.999.000</span>
+            <span id="detailRemainText">Rp 6.599.000 left</span>
+          </div>
+          <div class="card-progress-track" style="height: 8px;">
+            <div id="detailProgressFill" class="card-progress-fill fill-amber" style="width: 45%;"></div>
+          </div>
+        </div>
+
+        <!-- Kairo Financial Controls -->
+        <div class="fin-controls-row">
+          <input type="text" inputmode="numeric" id="detailAmountInput" class="text-input mono" placeholder="Amount (e.g. 50000)" aria-label="Deposit or withdraw amount" style="flex:1;min-width:0;" />
+          <button type="button" id="detailAddBtn" class="btn-primary" style="padding:9px 12px;white-space:nowrap;">+ Add</button>
+          <button type="button" id="detailMinusBtn" class="btn-secondary" style="padding:9px 12px;white-space:nowrap;">− Minus</button>
+          <button type="button" id="detailClearBtn" class="btn-secondary" style="padding:9px 10px;white-space:nowrap;color:var(--text-muted);">Clear</button>
+        </div>
+
+        <div class="quick-chips">
+          <button type="button" class="quick-chip" data-quick="50000">+50K</button>
+          <button type="button" class="quick-chip" data-quick="100000">+100K</button>
+          <button type="button" class="quick-chip" data-quick="500000">+500K</button>
+          <button type="button" class="quick-chip fill-chip" id="fillGoalBtn">Fill 100%</button>
+        </div>
+
+        <div id="clearConfirmStrip" class="inline-confirm hidden">
+          <span>Reset saved balance to Rp 0?</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" id="confirmClearYes" class="btn-danger" style="padding:5px 10px;font-size:11.5px;">Yes, Clear</button>
+            <button type="button" id="confirmClearNo" class="btn-secondary" style="padding:5px 10px;font-size:11.5px;">Cancel</button>
+          </div>
+        </div>
+
+        <div class="activity-box" style="margin-top:12px;">
+          <div class="activity-title">Recent Activity</div>
+          <div id="detailActivityList" class="activity-list"></div>
+        </div>
+      </div>
+
+      <!-- Edit Tab -->
+      <div id="detailEditPane" class="hidden">
+        <div class="form-group">
+          <label class="form-label" for="editNameInput">Item Name</label>
+          <input type="text" id="editNameInput" class="text-input" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="editTargetInput">Target Amount (Rp)</label>
+            <input type="text" inputmode="numeric" id="editTargetInput" class="text-input mono" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editCategorySelect">Category</label>
+            <select id="editCategorySelect" class="select-input">
+              <option value="Tech">Tech</option>
+              <option value="Gear">Gear</option>
+              <option value="Personal">Personal</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Artwork Cover (Preset, URL, or Upload)</label>
+          <div id="editPresetGrid" class="preset-grid"></div>
+          <div class="upload-row">
+            <input type="url" id="editImageUrlInput" class="text-input" placeholder="Paste image URL (optional)" style="flex:1;" />
+            <label class="btn-secondary" style="padding:9px 11px;font-size:12px;white-space:nowrap;cursor:pointer;">
+              Upload
+              <input type="file" id="editImageFileInput" accept="image/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;">
+          <button type="button" id="editDeleteTriggerBtn" class="btn-danger">Delete Goal</button>
+          <button type="button" id="editSaveBtn" class="btn-primary">Save Changes</button>
+        </div>
+
+        <div id="deleteConfirmStrip" class="inline-confirm hidden">
+          <span>Delete this saving goal permanently?</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" id="confirmDeleteYes" class="btn-danger" style="padding:5px 10px;font-size:11.5px;">Delete</button>
+            <button type="button" id="confirmDeleteNo" class="btn-secondary" style="padding:5px 10px;font-size:11.5px;">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create New Saving Goal Modal -->
+  <div id="createModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="createModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title" id="createModalTitle">New Saving Goal</h2>
+        <button type="button" class="icon-btn" data-close-modal="createModal" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="createGoalForm">
+        <div class="form-group">
+          <label class="form-label" for="createNameInput">Item Name</label>
+          <input type="text" id="createNameInput" class="text-input" placeholder="e.g. Sony WH-1000XM6" required />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="createTargetInput">Target Amount (Rp)</label>
+            <input type="text" inputmode="numeric" id="createTargetInput" class="text-input mono" placeholder="e.g. 5000000" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="createSavedInput">Initial Saved (Rp)</label>
+            <input type="text" inputmode="numeric" id="createSavedInput" class="text-input mono" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="createCategorySelect">Category</label>
+          <select id="createCategorySelect" class="select-input">
+            <option value="Tech">Tech</option>
+            <option value="Gear">Gear</option>
+            <option value="Personal">Personal</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Artwork Picker</label>
+          <div id="createPresetGrid" class="preset-grid"></div>
+          <div class="upload-row">
+            <input type="url" id="createImageUrlInput" class="text-input" placeholder="Or paste image URL" style="flex:1;" />
+            <label class="btn-secondary" style="padding:9px 11px;font-size:12px;white-space:nowrap;cursor:pointer;">
+              Upload
+              <input type="file" id="createImageFileInput" accept="image/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+          <button type="button" class="btn-secondary" data-close-modal="createModal">Cancel</button>
+          <button type="submit" class="btn-primary">Create Goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reset Demo Data Modal -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-panel" style="max-width: 390px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsModalTitle">Library Options</h2>
+        <button type="button" class="icon-btn" data-close-modal="settingsModal" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
+        All saving goals and activity logs are automatically stored in your browser's <span class="mono" style="color:var(--text-primary);">localStorage</span>.
+      </p>
+      <div style="background:var(--bg-well);border:1px solid var(--border-default);border-radius:10px;padding:12px;margin-bottom:14px;">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">Restore Default Sample Data</div>
+        <div style="font-size:11.5px;color:var(--text-dim);">Resets the library back to the 6 preloaded Kairo goals.</div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn-secondary" data-close-modal="settingsModal">Close</button>
+        <button type="button" id="confirmResetDemoBtn" class="btn-danger">Reset Demo Data</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'kairo_saving_library_v1';
+
+      // Built-in Spotify Blend + Minimalist Dark Vector SVG Cover Presets
+      const ART_PRESETS = {
+        phone: `
+          <svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bg-phone" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#172033"/>
+                <stop offset="100%" stop-color="#0b101b"/>
+              </linearGradient>
+              <radialGradient id="glow-phone" cx="72%" cy="28%" r="65%">
+                <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="240" height="180" fill="url(#bg-phone)"/>
+            <rect width="240" height="180" fill="url(#glow-phone)"/>
+            <circle cx="176" cy="54" r="46" fill="#f59e0b" opacity="0.16"/>
+            <circle cx="148" cy="74" r="34" fill="#38bdf8" opacity="0.14"/>
+            <g transform="translate(86, 26)">
+              <rect x="0" y="0" width="68" height="128" rx="13" fill="#0d1117" stroke="#475569" stroke-width="2.5"/>
+              <rect x="6" y="7" width="56" height="114" rx="8" fill="#151b26"/>
+              <circle cx="34" cy="14" r="2.2" fill="#475569"/>
+              <rect x="14" y="28" width="40" height="6" rx="3" fill="#f59e0b" opacity="0.75"/>
+              <rect x="14" y="42" width="28" height="4" rx="2" fill="#334155"/>
+              <rect x="14" y="58" width="40" height="24" rx="5" fill="#1e293b"/>
+              <circle cx="24" cy="96" r="5" fill="#22c55e" opacity="0.8"/>
+              <rect x="34" y="93" width="20" height="6" rx="3" fill="#334155"/>
+            </g>
+          </svg>`,
+        tablet: `
+          <svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bg-tab" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#132238"/>
+                <stop offset="100%" stop-color="#0b0f18"/>
+              </linearGradient>
+            </defs>
+            <rect width="240" height="180" fill="url(#bg-tab)"/>
+            <circle cx="62" cy="54" r="52" fill="#38bdf8" opacity="0.16"/>
+            <circle cx="178" cy="134" r="46" fill="#6366f1" opacity="0.16"/>
+            <g transform="translate(46, 36)">
+              <rect x="0" y="0" width="148" height="106" rx="11" fill="#0d1117" stroke="#475569" stroke-width="2.5"/>
+              <rect x="8" y="8" width="132" height="90" rx="6" fill="#151d2b"/>
+              <rect x="18" y="18" width="48" height="32" rx="4" fill="#1e293b"/>
+              <rect x="74" y="18" width="56" height="6" rx="3" fill="#7dd3fc" opacity="0.7"/>
+              <rect x="74" y="30" width="42" height="5" rx="2.5" fill="#334155"/>
+              <rect x="18" y="60" width="112" height="28" rx="5" fill="#1a2436"/>
+            </g>
+            <path d="M180 42 L202 128" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+            <path d="M202 128 L204 134" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+          </svg>`,
+        earbuds: `
+          <svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bg-buds" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0b291e"/>
+                <stop offset="100%" stop-color="#091311"/>
+              </linearGradient>
+            </defs>
+            <rect width="240" height="180" fill="url(#bg-buds)"/>
+            <circle cx="96" cy="86" r="54" fill="#22c55e" opacity="0.24"/>
+            <circle cx="144" cy="96" r="46" fill="#10b981" opacity="0.18"/>
+            <g transform="translate(76, 46)">
+              <rect x="0" y="10" width="88" height="78" rx="26" fill="#0d1117" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.75"/>
+              <line x1="2" y1="38" x2="86" y2="38" stroke="#1f3b2e" stroke-width="2"/>
+              <circle cx="44" cy="54" r="3" fill="#22c55e"/>
+              <circle cx="28" cy="24" r="9" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+              <circle cx="60" cy="24" r="9" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+            </g>
+          </svg>`,
+        watch: `
+          <svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bg-watch" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#141e30"/>
+                <stop offset="100%" stop-color="#0b0e16"/>
+              </linearGradient>
+            </defs>
+            <rect width="240" height="180" fill="url(#bg-watch)"/>
+            <circle cx="120" cy="90" r="62" fill="#38bdf8" opacity="0.12"/>
+            <circle cx="148" cy="68" r="38" fill="#818cf8" opacity="0.15"/>
+            <g transform="translate(82, 18)">
+              <rect x="20" y="0" width="36" height="32" rx="6" fill="#1e293b"/>
+              <rect x="20" y="112" width="36" height="32" rx="6" fill="#1e293b"/>
+              <circle cx="38" cy="72" r="46" fill="#0d1117" stroke="#64748b" stroke-width="3"/>
+              <circle cx="38" cy="72" r="38" fill="#131926"/>
+              <circle cx="38" cy="72" r="30" fill="none" stroke="#1e293b" stroke-width="5"/>
+              <path d="M38 42 A30 30 0 1 1 15 90" fill="none" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/>
+              <line x1="38" y1="72" x2="38" y2="54" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="38" y1="72" x2="52" y2="72" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="38" cy="72" r="3" fill="#f8fafc"/>
+            </g>
+          </svg>`,
+        keyboard: `
+          <svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bg-kb" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#271d14"/>
+                <stop offset="100%" stop-color="#0d0f15"/>
+              </linearGradient>
+            </defs>
+            <rect width="240" height="180" fill="url(#bg-kb)"/>
+            <circle cx="72" cy="118" r="50" fill="#f59e0b" opacity="0.18"/>
+            <circle cx="176" cy="56" r="42" fill="#fb7185" opacity="0.12"/>
+            <g transform="translate(28, 52)">
+              <rect x="0" y="0" width="184" height="76" rx="10" fill="#0d1117" stroke="#475569" stroke-width="2.2"/>
+              <g fill="#1e293b">
+                <rect x="12" y="12" width="14" height="12" rx="2.5"/>
+                <rect x="30" y="12" width="14" height="12" rx="2.5"/>
+                <rect x="48" y="12" width="14" height="12" rx="2.5"/>
+                <rect x="66" y="12" width="14" height="12" rx="2.5"/>
+                <rect x="84" y="12" width="14" height="12" rx="2.5"/>
+                <rect x="102" y="12" width="14" height="12" rx="2.5"/>
+                <rect x="120" y="12" width="14" height="12" rx="2.5"/>
+                <rect x="138" y="12" width="14" height="12" rx="2.5"/>
+                <rect x="156" y="12" width="16" height="12" rx="2.5" fill="#f59e0b" opacity="0.8"/>
+
+                <rect x="12" y="30" width="22" height="12" rx="2.5"/>
+                <rect x="38" y="30" width="14" height="12" rx="2.5"/>
+                <rect x="56" y="30" width="14" height="12" rx="2.5"/>
+                <rect x="74" y="30" width="14" height="12" rx="2.5"/>
+                <rect x="92" y="30" width="14" height="12" rx="2.5"/>
+                <rect x="110" y="30" width="14" height="12" rx="2.5"/>
+                <rect x="128" y="30" width="14" height="12" rx="2.5"/>
+                <rect x="146" y="30" width="26" height="12" rx="2.5"/>
+
+                <rect x="12" y="48" width="18" height="12" rx="2.5"/>
+                <rect x="34" y="48" width="18" height="12" rx="2.5"/>
+                <rect x="56" y="48" width="76" height="12" rx="2.5" fill="#334155"/>
+                <rect x="136" y="48" width="16" height="12" rx="2.5"/>
+                <rect x="156" y="48" width="16" height="12" rx="2.5"/>
+              </g>
+            </g>
+          </svg>`,
+        vault: `
+          <svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bg-vault" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2b1322"/>
+                <stop offset="100%" stop-color="#0b0e16"/>
+              </linearGradient>
+            </defs>
+            <rect width="240" height="180" fill="url(#bg-vault)"/>
+            <circle cx="96" cy="96" r="48" fill="#f43f5e" opacity="0.55"/>
+            <circle cx="140" cy="78" r="44" fill="#fbbf24" opacity="0.48"/>
+            <circle cx="120" cy="90" r="24" fill="none" stroke="#f8fafc" stroke-width="2" stroke-opacity="0.7"/>
+            <path d="M120 77 L120 103 M113 84 C113 80 127 80 127 84 C127 89 113 89 113 94 C113 98 127 98 127 94" stroke="#f8fafc" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          </svg>`
+      };
+
+      const PRESET_KEYS = Object.keys(ART_PRESETS);
+
+      const SORT_OPTIONS = [
+        { key: 'recents', label: 'Recents' },
+        { key: 'highest', label: 'Highest %' },
+        { key: 'lowest', label: 'Lowest %' },
+        { key: 'targetHigh', label: 'Target High' },
+        { key: 'name', label: 'Name A–Z' }
+      ];
+
+      function formatTimeLabel(ts) {
+        const d = new Date(ts);
+        return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) + ' • ' +
+               d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function formatRp(value) {
+        const num = Math.max(0, Math.round(Number(value) || 0));
+        return 'Rp ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function formatRpCompact(value) {
+        const num = Math.max(0, Number(value) || 0);
+        if (num >= 1000000) {
+          const m = (num / 1000000).toFixed(num % 1000000 === 0 ? 0 : 1).replace('.', ',');
+          return `Rp ${m}M`;
+        }
+        if (num >= 1000) {
+          return `Rp ${Math.round(num / 1000)}K`;
+        }
+        return formatRp(num);
+      }
+
+      function parseDigits(str) {
+        const clean = String(str || '').replace(/[^\d]/g, '');
+        return clean ? parseInt(clean, 10) : 0;
+      }
+
+      function getPct(saved, target) {
+        if (!target || target <= 0) return 0;
+        return Math.min(100, Math.round((saved / target) * 100));
+      }
+
+      function getColorClasses(pct) {
+        if (pct >= 100) {
+          return { text: 'pct-emerald', fill: 'fill-emerald', bg: 'var(--accent-emerald-soft)', color: 'var(--accent-emerald)' };
+        }
+        if (pct >= 50) {
+          return { text: 'pct-sky', fill: 'fill-sky', bg: 'var(--accent-sky-soft)', color: 'var(--accent-sky)' };
+        }
+        return { text: 'pct-amber', fill: 'fill-amber', bg: 'var(--accent-amber-soft)', color: 'var(--accent-amber)' };
+      }
+
+      function renderArtHtml(goal) {
+        if (goal.imageUrl && goal.imageUrl.trim()) {
+          return `<img src="${escapeHtml(goal.imageUrl)}" alt="${escapeHtml(goal.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div style="display:none;width:100%;height:100%;">${ART_PRESETS[goal.preset] || ART_PRESETS.vault}</div>`;
+        }
+        return ART_PRESETS[goal.preset] || ART_PRESETS.vault;
+      }
+
+      function escapeHtml(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getSeedState() {
+        const now = Date.now();
+        return {
+          versionMode: 'draft-arrow', // 'draft' | 'v1' | 'draft-arrow'
+          activeFilter: 'All',
+          sortIndex: 0,
+          viewMode: 'grid',
+          pinnedId: 'goal-s26fe',
+          goals: [
+            {
+              id: 'goal-s26fe',
+              name: 'Galaxy S26 FE',
+              saved: 5400000,
+              target: 11999000,
+              category: 'Tech',
+              preset: 'phone',
+              imageUrl: '',
+              updatedAt: now - 1000 * 60 * 15,
+              logs: [
+                { type: 'add', amount: 400000, ts: now - 1000 * 60 * 60 * 6 },
+                { type: 'add', amount: 5000000, ts: now - 1000 * 60 * 60 * 48 }
+              ]
+            },
+            {
+              id: 'goal-tabs10fe',
+              name: 'Tab S10 FE',
+              saved: 3500000,
+              target: 9999000,
+              category: 'Tech',
+              preset: 'tablet',
+              imageUrl: '',
+              updatedAt: now - 1000 * 60 * 60 * 2,
+              logs: [
+                { type: 'add', amount: 1500000, ts: now - 1000 * 60 * 60 * 18 },
+                { type: 'add', amount: 2000000, ts: now - 1000 * 60 * 60 * 72 }
+              ]
+            },
+            {
+              id: 'goal-budsfe',
+              name: 'Galaxy Buds FE',
+              saved: 799000,
+              target: 799000,
+              category: 'Tech',
+              preset: 'earbuds',
+              imageUrl: '',
+              updatedAt: now - 1000 * 60 * 60 * 5,
+              logs: [
+                { type: 'add', amount: 799000, ts: now - 1000 * 60 * 60 * 24 }
+              ]
+            },
+            {
+              id: 'goal-watchfe',
+              name: 'Watch FE',
+              saved: 1400000,
+              target: 2349000,
+              category: 'Tech',
+              preset: 'watch',
+              imageUrl: '',
+              updatedAt: now - 1000 * 60 * 60 * 8,
+              logs: [
+                { type: 'add', amount: 900000, ts: now - 1000 * 60 * 60 * 14 },
+                { type: 'add', amount: 500000, ts: now - 1000 * 60 * 60 * 96 }
+              ]
+            },
+            {
+              id: 'goal-keyboard',
+              name: 'Keyboard Slim',
+              saved: 250000,
+              target: 999000,
+              category: 'Gear',
+              preset: 'keyboard',
+              imageUrl: '',
+              updatedAt: now - 1000 * 60 * 60 * 12,
+              logs: [
+                { type: 'add', amount: 250000, ts: now - 1000 * 60 * 60 * 30 }
+              ]
+            },
+            {
+              id: 'goal-emergency',
+              name: 'Emergency Fund',
+              saved: 1200000,
+              target: 2000000,
+              category: 'Personal',
+              preset: 'vault',
+              imageUrl: '',
+              updatedAt: now - 1000 * 60 * 60 * 20,
+              logs: [
+                { type: 'add', amount: 1200000, ts: now - 1000 * 60 * 60 * 60 }
+              ]
+            }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getSeedState();
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.goals)) return getSeedState();
+          return parsed;
+        } catch (e) {
+          return getSeedState();
+        }
+      }
+
+      let state = loadState();
+      let searchQuery = '';
+      let activeDetailId = null;
+      let createSelectedPreset = 'phone';
+      let editSelectedPreset = 'phone';
+      let createUploadedDataUrl = '';
+      let editUploadedDataUrl = '';
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('Storage quota reached — try a smaller image', 'amber');
+        }
+      }
+
+      function showToast(message, tone = 'emerald') {
+        const stack = document.getElementById('toastStack');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        const dotClass = tone === 'amber' ? 'amber' : tone === 'red' ? 'red' : '';
+        el.innerHTML = `<span class="toast-dot ${dotClass}"></span><span>${escapeHtml(message)}</span>`;
+        stack.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-8px) scale(0.95)';
+          el.style.transition = 'all 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 2400);
+      }
+
+      // DOM Refs
+      const libraryContainer = document.getElementById('libraryContainer');
+      const pinnedBarWrap = document.getElementById('pinnedBarWrap');
+      const resultCount = document.getElementById('resultCount');
+      const sortLabel = document.getElementById('sortLabel');
+      const versionToggleBtn = document.getElementById('versionToggleBtn');
+      const versionToggleText = document.getElementById('versionToggleText');
+      const footerVersionPill = document.getElementById('footerVersionPill');
+
+      const searchDrawer = document.getElementById('searchDrawer');
+      const toggleSearchBtn = document.getElementById('toggleSearchBtn');
+      const searchInput = document.getElementById('searchInput');
+      const searchClearBtn = document.getElementById('searchClearBtn');
+
+      function renderVersionBadge() {
+        if (state.versionMode === 'v1') {
+          versionToggleText.textContent = 'v1.0';
+          versionToggleBtn.classList.add('is-v1');
+          footerVersionPill.textContent = 'Kairo • Saving Library • v1.0';
+        } else if (state.versionMode === 'draft') {
+          versionToggleText.textContent = 'DRAFT';
+          versionToggleBtn.classList.remove('is-v1');
+          footerVersionPill.textContent = 'Kairo • Saving Library • Draft';
+        } else {
+          versionToggleText.textContent = 'DRAFT → v1.0';
+          versionToggleBtn.classList.remove('is-v1');
+          footerVersionPill.textContent = 'Kairo • Saving Library • v1.0 (Draft)';
+        }
+      }
+
+      function getFilteredAndSortedGoals() {
+        let list = state.goals.slice();
+
+        if (state.activeFilter === 'Active') {
+          list = list.filter((g) => getPct(g.saved, g.target) < 100);
+        } else if (state.activeFilter === 'Completed') {
+          list = list.filter((g) => getPct(g.saved, g.target) >= 100);
+        } else if (state.activeFilter !== 'All') {
+          list = list.filter((g) => g.category === state.activeFilter);
+        }
+
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase().trim();
+          list = list.filter(
+            (g) => g.name.toLowerCase().includes(q) || g.category.toLowerCase().includes(q)
+          );
+        }
+
+        const sortKey = SORT_OPTIONS[state.sortIndex].key;
+        list.sort((a, b) => {
+          if (sortKey === 'highest') return getPct(b.saved, b.target) - getPct(a.saved, a.target);
+          if (sortKey === 'lowest') return getPct(a.saved, a.target) - getPct(b.saved, b.target);
+          if (sortKey === 'targetHigh') return b.target - a.target;
+          if (sortKey === 'name') return a.name.localeCompare(b.name);
+          return (b.updatedAt || 0) - (a.updatedAt || 0);
+        });
+
+        return list;
+      }
+
+      function renderLibrary() {
+        const goals = getFilteredAndSortedGoals();
+        resultCount.textContent = `${goals.length} ${goals.length === 1 ? 'item' : 'items'}`;
+        sortLabel.textContent = SORT_OPTIONS[state.sortIndex].label;
+
+        document.querySelectorAll('.filter-chip').forEach((chip) => {
+          chip.classList.toggle('active', chip.dataset.filter === state.activeFilter);
+        });
+
+        document.getElementById('viewGridBtn').classList.toggle('active', state.viewMode === 'grid');
+        document.getElementById('viewListBtn').classList.toggle('active', state.viewMode === 'list');
+
+        if (goals.length === 0) {
+          libraryContainer.innerHTML = `
+            <div class="empty-state-card">
+              <div class="empty-state-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </div>
+              <div class="empty-state-title">No saving goals found</div>
+              <div class="empty-state-desc">Try clearing your search or filters, or create a new saving goal for your library.</div>
+              <div class="btn-row">
+                <button type="button" class="btn-secondary" id="emptyClearBtn">Clear Filters</button>
+                <button type="button" class="btn-primary" id="emptyAddBtn">+ Add Goal</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('emptyClearBtn').addEventListener('click', () => {
+            state.activeFilter = 'All';
+            searchQuery = '';
+            searchInput.value = '';
+            searchClearBtn.classList.remove('visible');
+            saveState();
+            renderLibrary();
+          });
+          document.getElementById('emptyAddBtn').addEventListener('click', openCreateModal);
+          return;
+        }
+
+        if (state.viewMode === 'grid') {
+          libraryContainer.innerHTML = `<div class="goals-grid">${goals
+            .map((g) => {
+              const pct = getPct(g.saved, g.target);
+              const colors = getColorClasses(pct);
+              const isPinned = g.id === state.pinnedId;
+              const isComplete = pct >= 100;
+              const nameHighlight = isComplete || isPinned ? 'highlight-green' : '';
+
+              return `
+                <button type="button" class="goal-card ${isComplete ? 'is-complete' : ''} ${isPinned ? 'is-pinned' : ''}" data-goal-id="${g.id}" aria-label="${escapeHtml(g.name)}, ${pct} percent">
+                  <div class="card-top-row">
+                    <span class="card-item-name ${nameHighlight}">${escapeHtml(g.name)}</span>
+                    <span class="card-percent ${colors.text}">${pct}%</span>
+                  </div>
+                  <div class="card-progress-track">
+                    <div class="card-progress-fill ${colors.fill}" style="width: ${pct}%;"></div>
+                  </div>
+                  <div class="card-art-box">
+                    ${renderArtHtml(g)}
+                    ${
+                      isPinned
+                        ? `<span class="card-pin-dot" title="Pinned to mini-bar">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5">
+                              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                            </svg>
+                          </span>`
+                        : ''
+                    }
+                  </div>
+                  <div class="card-meta-line">${formatRpCompact(g.saved)} / ${formatRpCompact(g.target)}</div>
+                </button>
+              `;
+            })
+            .join('')}</div>`;
+        } else {
+          libraryContainer.innerHTML = `<div class="goals-list">${goals
+            .map((g) => {
+              const pct = getPct(g.saved, g.target);
+              const colors = getColorClasses(pct);
+              const isPinned = g.id === state.pinnedId;
+              const isComplete = pct >= 100;
+              const nameHighlight = isComplete || isPinned ? 'highlight-green' : '';
+
+              return `
+                <div class="goal-list-row ${isComplete ? 'is-complete' : ''}" data-goal-id="${g.id}" role="button" tabindex="0">
+                  <div class="list-thumb">${renderArtHtml(g)}</div>
+                  <div class="list-info">
+                    <div class="list-top">
+                      <div class="list-title-wrap">
+                        <span class="card-item-name ${nameHighlight}" style="font-size:13.5px;">${escapeHtml(g.name)}</span>
+                        <span class="list-cat-tag">${escapeHtml(g.category)}</span>
+                      </div>
+                      <span class="card-percent ${colors.text}" style="font-size:12.5px;">${pct}%</span>
+                    </div>
+                    <div class="card-progress-track">
+                      <div class="card-progress-fill ${colors.fill}" style="width: ${pct}%;"></div>
+                    </div>
+                    <div class="list-sub-meta">
+                      <span>${formatRp(g.saved)} / ${formatRp(g.target)}</span>
+                      <span>${isComplete ? 'Completed' : formatRp(Math.max(0, g.target - g.saved)) + ' left'}</span>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}</div>`;
+        }
+      }
+
+      function renderPinnedBar() {
+        if (state.goals.length === 0) {
+          pinnedBarWrap.innerHTML = '';
+          return;
+        }
+        let pinned = state.goals.find((g) => g.id === state.pinnedId);
+        if (!pinned) {
+          pinned = state.goals[0];
+          state.pinnedId = pinned.id;
+        }
+
+        const pct = getPct(pinned.saved, pinned.target);
+        const colors = getColorClasses(pct);
+
+        const totalSaved = state.goals.reduce((sum, g) => sum + (g.saved || 0), 0);
+        const totalTarget = state.goals.reduce((sum, g) => sum + (g.target || 0), 0);
+        const totalPct = getPct(totalSaved, totalTarget);
+
+        pinnedBarWrap.innerHTML = `
+          <div class="pinned-bar" id="pinnedBarCard" role="button" tabindex="0" aria-label="Pinned saving goal: ${escapeHtml(pinned.name)}">
+            <div class="pinned-bar-main">
+              <div class="pinned-thumb">${renderArtHtml(pinned)}</div>
+              <div class="pinned-info">
+                <div class="pinned-name-row">
+                  <span class="pinned-name ${pct >= 100 ? 'is-complete' : ''}">${escapeHtml(pinned.name)}</span>
+                  <span class="pinned-badge">PINNED • ${pct}%</span>
+                </div>
+                <div class="pinned-amount">${formatRp(pinned.saved)} / ${formatRp(pinned.target)}</div>
+              </div>
+              <button type="button" id="pinnedQuickAddBtn" class="pinned-quick-add" title="Quick add Rp 50.000" aria-label="Quick add Rp 50.000 to ${escapeHtml(pinned.name)}">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+            </div>
+            <div class="pinned-total-row">
+              <span>Total: ${formatRp(totalSaved)} / ${formatRp(totalTarget)} • ${totalPct}%</span>
+              <span>Tap to manage</span>
+            </div>
+            <div class="pinned-progress-bottom">
+              <div class="pinned-progress-bottom-fill ${colors.fill}" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('pinnedQuickAddBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          adjustGoalBalance(pinned.id, 50000);
+        });
+
+        document.getElementById('pinnedBarCard').addEventListener('click', () => {
+          openDetailModal(pinned.id);
+        });
+      }
+
+      function adjustGoalBalance(goalId, delta, isClear = false) {
+        const goal = state.goals.find((g) => g.id === goalId);
+        if (!goal) return;
+
+        const prevPct = getPct(goal.saved, goal.target);
+        if (isClear) {
+          if (goal.saved === 0) return;
+          goal.saved = 0;
+          goal.logs = [{ type: 'clear', amount: 0, ts: Date.now() }, ...(goal.logs || [])].slice(0, 20);
+          showToast(`Balance cleared for ${goal.name}`, 'amber');
+        } else {
+          const next = Math.max(0, goal.saved + delta);
+          const actualDelta = next - goal.saved;
+          if (actualDelta === 0) return;
+          goal.saved = next;
+          goal.logs = [
+            { type: actualDelta > 0 ? 'add' : 'minus', amount: Math.abs(actualDelta), ts: Date.now() },
+            ...(goal.logs || [])
+          ].slice(0, 20);
+
+          const newPct = getPct(goal.saved, goal.target);
+          if (prevPct < 100 && newPct >= 100) {
+            showToast(`Goal completed! ${goal.name} reached 100%`, 'emerald');
+          } else if (actualDelta > 0) {
+            showToast(`+${formatRp(actualDelta)} added to ${goal.name}`, 'emerald');
+          } else {
+            showToast(`−${formatRp(Math.abs(actualDelta))} subtracted`, 'amber');
+          }
+        }
+
+        goal.updatedAt = Date.now();
+        saveState();
+        renderAll();
+        if (activeDetailId === goalId) {
+          populateDetailModal(goalId);
+        }
+      }
+
+      // Modals Helper
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+        if (id === 'detailModal') {
+          activeDetailId = null;
+          document.getElementById('clearConfirmStrip').classList.add('hidden');
+          document.getElementById('deleteConfirmStrip').classList.add('hidden');
+        }
+      }
+
+      function renderPresetPicker(containerId, selectedKey, onSelect) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = PRESET_KEYS.map(
+          (key) => `
+          <button type="button" class="preset-tile ${key === selectedKey ? 'selected' : ''}" data-preset="${key}" title="${key}">
+            ${ART_PRESETS[key]}
+          </button>`
+        ).join('');
+        el.querySelectorAll('.preset-tile').forEach((btn) => {
+          btn.addEventListener('click', () => onSelect(btn.dataset.preset));
+        });
+      }
+
+      function switchDetailTab(tab) {
+        const isBal = tab === 'balance';
+        document.getElementById('tabBalanceBtn').classList.toggle('active', isBal);
+        document.getElementById('tabEditBtn').classList.toggle('active', !isBal);
+        document.getElementById('detailBalancePane').classList.toggle('hidden', !isBal);
+        document.getElementById('detailEditPane').classList.toggle('hidden', isBal);
+      }
+
+      function populateDetailModal(goalId) {
+        const goal = state.goals.find((g) => g.id === goalId);
+        if (!goal) return;
+
+        const pct = getPct(goal.saved, goal.target);
+        const colors = getColorClasses(pct);
+        const isPinned = goal.id === state.pinnedId;
+
+        document.getElementById('detailModalTitle').textContent = goal.name;
+        document.getElementById('detailCoverBox').innerHTML = renderArtHtml(goal);
+        document.getElementById('detailCategoryPill').textContent = goal.category;
+        document.getElementById('detailGoalName').textContent = goal.name;
+        document.getElementById('detailSavedText').textContent = formatRp(goal.saved);
+
+        const pctBadge = document.getElementById('detailPctBadge');
+        pctBadge.textContent = `${pct}%`;
+        pctBadge.style.background = colors.bg;
+        pctBadge.style.color = colors.color;
+
+        document.getElementById('detailTargetText').textContent = `of ${formatRp(goal.target)}`;
+        const remain = Math.max(0, goal.target - goal.saved);
+        document.getElementById('detailRemainText').textContent = remain === 0 ? 'Goal funded!' : `${formatRp(remain)} left`;
+
+        const fill = document.getElementById('detailProgressFill');
+        fill.className = `card-progress-fill ${colors.fill}`;
+        fill.style.width = `${pct}%`;
+
+        const pinBtn = document.getElementById('pinGoalBtn');
+        pinBtn.classList.toggle('active', isPinned);
+        pinBtn.querySelector('svg').setAttribute('fill', isPinned ? 'currentColor' : 'none');
+
+        const logs = goal.logs || [];
+        const listEl = document.getElementById('detailActivityList');
+        if (logs.length === 0) {
+          listEl.innerHTML = `<div style="font-size:12px;color:var(--text-dim);text-align:center;padding:12px 0;">No activity recorded yet.</div>`;
+        } else {
+          listEl.innerHTML = logs
+            .map((entry) => {
+              let label = 'Cleared balance';
+              let amtHtml = `<span class="activity-amt" style="color:var(--text-muted);">Rp 0</span>`;
+              if (entry.type === 'add') {
+                label = 'Added funds';
+                amtHtml = `<span class="activity-amt" style="color:var(--accent-emerald);">+${formatRp(entry.amount)}</span>`;
+              } else if (entry.type === 'minus') {
+                label = 'Withdrew funds';
+                amtHtml = `<span class="activity-amt" style="color:var(--accent-amber);">−${formatRp(entry.amount)}</span>`;
+              }
+              return `
+                <div class="activity-item">
+                  <div>
+                    <div style="color:var(--text-secondary);font-weight:500;">${label}</div>
+                    <div class="activity-time">${formatTimeLabel(entry.ts)}</div>
+                  </div>
+                  ${amtHtml}
+                </div>
+              `;
+            })
+            .join('');
+        }
+
+        // Pre-fill edit fields
+        document.getElementById('editNameInput').value = goal.name;
+        document.getElementById('editTargetInput').value = goal.target;
+        document.getElementById('editCategorySelect').value = goal.category;
+        document.getElementById('editImageUrlInput').value = goal.imageUrl && !goal.imageUrl.startsWith('data:') ? goal.imageUrl : '';
+        editSelectedPreset = goal.preset || 'phone';
+        editUploadedDataUrl = goal.imageUrl && goal.imageUrl.startsWith('data:') ? goal.imageUrl : '';
+
+        renderPresetPicker('editPresetGrid', editSelectedPreset, (preset) => {
+          editSelectedPreset = preset;
+          editUploadedDataUrl = '';
+          document.getElementById('editImageUrlInput').value = '';
+          renderPresetPicker('editPresetGrid', editSelectedPreset, arguments.callee);
+        });
+      }
+
+      function openDetailModal(goalId) {
+        activeDetailId = goalId;
+        document.getElementById('detailAmountInput').value = '';
+        document.getElementById('clearConfirmStrip').classList.add('hidden');
+        document.getElementById('deleteConfirmStrip').classList.add('hidden');
+        switchDetailTab('balance');
+        populateDetailModal(goalId);
+        openModal('detailModal');
+      }
+
+      function openCreateModal() {
+        document.getElementById('createGoalForm').reset();
+        createSelectedPreset = 'phone';
+        createUploadedDataUrl = '';
+        renderPresetPicker('createPresetGrid', createSelectedPreset, (preset) => {
+          createSelectedPreset = preset;
+          createUploadedDataUrl = '';
+          document.getElementById('createImageUrlInput').value = '';
+          renderPresetPicker('createPresetGrid', createSelectedPreset, arguments.callee);
+        });
+        openModal('createModal');
+        setTimeout(() => document.getElementById('createNameInput').focus(), 100);
+      }
+
+      function renderAll() {
+        renderVersionBadge();
+        renderLibrary();
+        renderPinnedBar();
+      }
+
+      // Event Listeners
+      versionToggleBtn.addEventListener('click', () => {
+        if (state.versionMode === 'draft-arrow') state.versionMode = 'v1';
+        else if (state.versionMode === 'v1') state.versionMode = 'draft';
+        else state.versionMode = 'draft-arrow';
+        saveState();
+        renderVersionBadge();
+      });
+
+      toggleSearchBtn.addEventListener('click', () => {
+        const isOpen = searchDrawer.classList.toggle('open');
+        toggleSearchBtn.classList.toggle('active', isOpen);
+        if (isOpen) {
+          setTimeout(() => searchInput.focus(), 100);
+        } else {
+          searchQuery = '';
+          searchInput.value = '';
+          searchClearBtn.classList.remove('visible');
+          renderLibrary();
+        }
+      });
+
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        searchClearBtn.classList.toggle('visible', searchQuery.length > 0);
+        renderLibrary();
+      });
+
+      searchClearBtn.addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        searchClearBtn.classList.remove('visible');
+        searchInput.focus();
+        renderLibrary();
+      });
+
+      document.getElementById('filterRow').addEventListener('click', (e) => {
+        const chip = e.target.closest('.filter-chip');
+        if (!chip) return;
+        state.activeFilter = chip.dataset.filter;
+        saveState();
+        renderLibrary();
+      });
+
+      document.getElementById('sortCycleBtn').addEventListener('click', () => {
+        state.sortIndex = (state.sortIndex + 1) % SORT_OPTIONS.length;
+        saveState();
+        renderLibrary();
+      });
+
+      document.getElementById('viewGridBtn').addEventListener('click', () => {
+        state.viewMode = 'grid';
+        saveState();
+        renderLibrary();
+      });
+
+      document.getElementById('viewListBtn').addEventListener('click', () => {
+        state.viewMode = 'list';
+        saveState();
+        renderLibrary();
+      });
+
+      libraryContainer.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-goal-id]');
+        if (!card) return;
+        openDetailModal(card.dataset.goalId);
+      });
+
+      libraryContainer.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const card = e.target.closest('[data-goal-id]');
+          if (!card) return;
+          e.preventDefault();
+          openDetailModal(card.dataset.goalId);
+        }
+      });
+
+      document.getElementById('openCreateBtn').addEventListener('click', openCreateModal);
+      document.getElementById('openSettingsBtn').addEventListener('click', () => openModal('settingsModal'));
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeModal(backdrop.id);
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal('detailModal');
+          closeModal('createModal');
+          closeModal('settingsModal');
+        }
+      });
+
+      // Detail Modal Actions
+      document.getElementById('tabBalanceBtn').addEventListener('click', () => switchDetailTab('balance'));
+      document.getElementById('tabEditBtn').addEventListener('click', () => switchDetailTab('edit'));
+
+      document.getElementById('pinGoalBtn').addEventListener('click', () => {
+        if (!activeDetailId) return;
+        state.pinnedId = activeDetailId;
+        saveState();
+        renderAll();
+        populateDetailModal(activeDetailId);
+        showToast('Pinned to bottom bar', 'emerald');
+      });
+
+      document.getElementById('detailAddBtn').addEventListener('click', () => {
+        if (!activeDetailId) return;
+        const val = parseDigits(document.getElementById('detailAmountInput').value);
+        if (val <= 0) {
+          document.getElementById('detailAmountInput').focus();
+          return;
+        }
+        document.getElementById('detailAmountInput').value = '';
+        adjustGoalBalance(activeDetailId, val);
+      });
+
+      document.getElementById('detailMinusBtn').addEventListener('click', () => {
+        if (!activeDetailId) return;
+        const val = parseDigits(document.getElementById('detailAmountInput').value);
+        if (val <= 0) {
+          document.getElementById('detailAmountInput').focus();
+          return;
+        }
+        document.getElementById('detailAmountInput').value = '';
+        adjustGoalBalance(activeDetailId, -val);
+      });
+
+      document.getElementById('detailAmountInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('detailAddBtn').click();
+        }
+      });
+
+      document.querySelectorAll('[data-quick]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          if (!activeDetailId) return;
+          adjustGoalBalance(activeDetailId, Number(chip.dataset.quick));
+        });
+      });
+
+      document.getElementById('fillGoalBtn').addEventListener('click', () => {
+        if (!activeDetailId) return;
+        const goal = state.goals.find((g) => g.id === activeDetailId);
+        if (!goal) return;
+        const remain = Math.max(0, goal.target - goal.saved);
+        if (remain > 0) adjustGoalBalance(activeDetailId, remain);
+      });
+
+      document.getElementById('detailClearBtn').addEventListener('click', () => {
+        document.getElementById('clearConfirmStrip').classList.remove('hidden');
+      });
+      document.getElementById('confirmClearNo').addEventListener('click', () => {
+        document.getElementById('clearConfirmStrip').classList.add('hidden');
+      });
+      document.getElementById('confirmClearYes').addEventListener('click', () => {
+        document.getElementById('clearConfirmStrip').classList.add('hidden');
+        if (activeDetailId) adjustGoalBalance(activeDetailId, 0, true);
+      });
+
+      // File Uploads via FileReader
+      function handleFileUpload(inputEl, callback) {
+        inputEl.addEventListener('change', () => {
+          const file = inputEl.files && inputEl.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => callback(String(reader.result));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      handleFileUpload(document.getElementById('createImageFileInput'), (dataUrl) => {
+        createUploadedDataUrl = dataUrl;
+        showToast('Image attached', 'emerald');
+      });
+
+      handleFileUpload(document.getElementById('editImageFileInput'), (dataUrl) => {
+        editUploadedDataUrl = dataUrl;
+        showToast('New image ready — click Save Changes', 'emerald');
+      });
+
+      // Edit Save & Delete
+      document.getElementById('editSaveBtn').addEventListener('click', () => {
+        if (!activeDetailId) return;
+        const goal = state.goals.find((g) => g.id === activeDetailId);
+        if (!goal) return;
+
+        const name = document.getElementById('editNameInput').value.trim();
+        const target = parseDigits(document.getElementById('editTargetInput').value);
+        if (!name || target <= 0) {
+          showToast('Please enter a valid name and target', 'amber');
+          return;
+        }
+
+        goal.name = name;
+        goal.target = target;
+        goal.category = document.getElementById('editCategorySelect').value;
+        goal.preset = editSelectedPreset;
+
+        const urlVal = document.getElementById('editImageUrlInput').value.trim();
+        if (editUploadedDataUrl) goal.imageUrl = editUploadedDataUrl;
+        else if (urlVal) goal.imageUrl = urlVal;
+        else goal.imageUrl = '';
+
+        goal.updatedAt = Date.now();
+        saveState();
+        renderAll();
+        populateDetailModal(goal.id);
+        switchDetailTab('balance');
+        showToast('Goal updated', 'emerald');
+      });
+
+      document.getElementById('editDeleteTriggerBtn').addEventListener('click', () => {
+        document.getElementById('deleteConfirmStrip').classList.remove('hidden');
+      });
+      document.getElementById('confirmDeleteNo').addEventListener('click', () => {
+        document.getElementById('deleteConfirmStrip').classList.add('hidden');
+      });
+      document.getElementById('confirmDeleteYes').addEventListener('click', () => {
+        if (!activeDetailId) return;
+        state.goals = state.goals.filter((g) => g.id !== activeDetailId);
+        if (state.pinnedId === activeDetailId) {
+          state.pinnedId = state.goals[0] ? state.goals[0].id : null;
+        }
+        saveState();
+        closeModal('detailModal');
+        renderAll();
+        showToast('Goal deleted', 'red');
+      });
+
+      // Create New Goal
+      document.getElementById('createGoalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('createNameInput').value.trim();
+        const target = parseDigits(document.getElementById('createTargetInput').value);
+        const saved = parseDigits(document.getElementById('createSavedInput').value);
+        const category = document.getElementById('createCategorySelect').value;
+        const urlVal = document.getElementById('createImageUrlInput').value.trim();
+
+        if (!name || target <= 0) {
+          showToast('Please enter a valid item name and target', 'amber');
+          return;
+        }
+
+        const newGoal = {
+          id: 'goal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name,
+          saved,
+          target,
+          category,
+          preset: createSelectedPreset,
+          imageUrl: createUploadedDataUrl || urlVal || '',
+          updatedAt: Date.now(),
+          logs: saved > 0 ? [{ type: 'add', amount: saved, ts: Date.now() }] : []
+        };
+
+        state.goals.unshift(newGoal);
+        if (!state.pinnedId) state.pinnedId = newGoal.id;
+        saveState();
+        closeModal('createModal');
+        renderAll();
+        showToast(`Created "${name}"`, 'emerald');
+      });
+
+      // Reset Demo Data
+      document.getElementById('confirmResetDemoBtn').addEventListener('click', () => {
+        state = getSeedState();
+        searchQuery = '';
+        searchInput.value = '';
+        searchClearBtn.classList.remove('visible');
+        saveState();
+        closeModal('settingsModal');
+        renderAll();
+        showToast('Sample data restored', 'emerald');
+      });
+
+      // Initial Boot
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
